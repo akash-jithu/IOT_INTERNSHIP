@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nexforz.com/schemas/sensor-bundle-v1.json",
+  "title": "SensorBundle v1",
+  "description": "Structured telemetry bundle for ESP32 edge nodes (kept under 512 bytes for MQTT compatibility).",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "node_id",
+    "ts",
+    "fw_version",
+    "sensors",
+    "time_valid",
+    "sensor_valid"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1,
+      "description": "Schema version identifier for forward compatibility."
+    },
+    "node_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Unique device identifier (e.g., bench-ZEL-RSKR3)."
+    },
+    "ts": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO-8601 UTC timestamp of the sensor sample."
+    },
+    "fw_version": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Semantic firmware version running on the node."
+    },
+    "sensors": {
+      "type": "object",
+      "required": ["temp_c", "humidity_pct"],
+      "additionalProperties": false,
+      "properties": {
+        "temp_c": {
+          "type": "number",
+          "minimum": -40.0,
+          "maximum": 80.0,
+          "description": "Ambient temperature in degrees Celsius."
+        },
+        "humidity_pct": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 100.0,
+          "description": "Relative humidity percentage."
+        }
+      }
+    },
+    "time_valid": {
+      "type": "boolean",
+      "description": "True when NTP time synchronization has succeeded."
+    },
+    "sensor_valid": {
+      "type": "boolean",
+      "description": "True when the sensor read succeeded with valid numeric values."
+    }
+  },
+  "examples": [
+    {
+      "schema_version": 1,
+      "node_id": "bench-ZEL-RSKR3",
+      "ts": "2026-12-20T07:50:00Z",
+      "fw_version": "0.8.0",
+      "sensors": {
+        "temp_c": 31.2,
+        "humidity_pct": 52.0
+      },
+      "time_valid": true,
+      "sensor_valid": true
+    }
+  ]
+}
