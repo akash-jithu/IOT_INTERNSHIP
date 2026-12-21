@@ -1,4 +1,3 @@
-```markdown
 # HTTP GET Polling vs. MQTT Push (Subscribe)
 
 ## Measured Baseline (ESP32 over Wi-Fi)
