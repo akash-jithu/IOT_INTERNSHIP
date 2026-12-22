@@ -36,7 +36,7 @@ Use `-s` (stdin) in Windows PowerShell 5.1 so inner JSON double quotes are prese
 - [x] Blank-node empty-NVS provisioning fallback observed (`Nexforz-Setup-d8cbb0`)
 - [x] `docs/config_schema.md` documents all keys, NVS mappings, defaults, and migration
 - [x] USB serial `dump_config` prints non-secret fields and `export_json` (secrets redacted)
-- [ ] Config persists across reboot (reboot out of provisioning mode / SSID change verified)
-- [ ] MQTT `set_interval` updates NVS and survives full power cycle (`images/day19_dump_and_interval.png`)
-- [ ] 5 s `BOOT` factory reset clears NVS and returns to AP provisioning (`images/day19_factory_reset.png`)
-- [ ] Captive portal screenshot captured (`images/day19_provisioning_ap.png`)
+- [x] Config persists across reboot (reboot out of provisioning mode / SSID change verified)
+- [x] MQTT `set_interval` updates NVS and survives full power cycle (`images/day19_dump_and_interval.png`)
+- [x] 5 s `BOOT` factory reset clears NVS and returns to AP provisioning (`images/day19_factory_reset.png`)
+- [x] Captive portal screenshot captured (`images/day19_provisioning_ap.png`)
