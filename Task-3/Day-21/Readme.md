@@ -20,4 +20,4 @@ Interactive HTML/CSS/JS dashboard wireframe (`wireframe/dashboard_wireframe.html
 - [x] LWT offline state shown in mock UI (`bay2-south-02`)
 - [x] Data binding table maps widget -> MQTT topic or HTTP endpoint (`docs/data_bindings.md`)
 - [x] Mobile layout sketched at 375 px width (built-in toggle in `dashboard_wireframe.html`)
-- [ ] Desktop, LWT offline, and 375 px mobile screenshots saved in `images/`
+- [x] Desktop, LWT offline, and 375 px mobile screenshots saved in `images/`
