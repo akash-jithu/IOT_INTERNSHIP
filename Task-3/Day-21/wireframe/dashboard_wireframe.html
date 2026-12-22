@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Nexforz Polyhouse Telemetry — Day 21 Wireframe</title>
+  <style>
+    :root {
+      --bg: #0f172a; --panel: #1e293b; --panel-2: #162033; --border: #334155;
+      --text: #f1f5f9; --muted: #94a3b8; --ok: #22c55e; --warn: #f59e0b;
+      --crit: #ef4444; --offline: #64748b; --accent: #38bdf8;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, sans-serif; background: var(--bg); color: var(--text); }
+    .toolbar {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+      padding: 12px 18px; background: #0b1220; border-bottom: 1px solid var(--border);
+    }
+    .brand { font-weight: 700; font-size: 15px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .pill { font-size: 11px; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); }
+    .pill.live { border-color: #166534; color: #86efac; background: #052e16; }
+    .pill.poll { border-color: #075985; color: #7dd3fc; background: #082f49; }
+    .pill.stub { border-color: #854d0e; color: #fde047; background: #422006; }
+    .btn {
+      background: var(--panel); color: var(--text); border: 1px solid var(--border);
+      padding: 6px 11px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 600;
+    }
+    .btn:hover { border-color: var(--accent); }
+    .btn.active { background: #0369a1; border-color: var(--accent); }
+    .btn.sm { padding: 4px 8px; font-size: 11px; }
+    .btn.ack { background: #14532d; border-color: #22c55e; color: #dcfce7; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* Desktop vs Mobile 375px wrapper */
+    .stage { padding: 16px; max-width: 1320px; margin: 0 auto; }
+    body.mobile-mode .stage {
+      width: 375px; max-width: 375px; margin: 16px auto; padding: 10px;
+      border: 6px solid #475569; border-radius: 26px; background: var(--bg);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.6); overflow-x: hidden;
+    }
+    .mobile-banner { display: none; text-align: center; font-size: 11px; color: var(--accent); margin-bottom: 8px; font-weight: 600; }
+    body.mobile-mode .mobile-banner { display: block; }
+
+    .grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 14px; }
+    body.mobile-mode .grid { grid-template-columns: 1fr; }
+    .grid > *, .card, .kpi, .metric, .alert-item > div { min-width: 0; max-width: 100%; }
+
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 14px;
+    }
+    body.mobile-mode .card { padding: 10px; }
+    .card h2 {
+      margin: 0 0 10px; font-size: 14px; display: flex; flex-wrap: wrap;
+      align-items: center; justify-content: space-between; gap: 4px 8px;
+    }
+    .sub { font-size: 11px; color: var(--muted); font-weight: 400; }
+
+    /* KPI Strip */
+    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+    body.mobile-mode .kpis { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .kpi { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+    .kpi .label { font-size: 11px; color: var(--muted); }
+    .kpi .val { font-size: 20px; font-weight: 700; margin-top: 2px; }
+    body.mobile-mode .kpi .val { font-size: 17px; }
+
+    /* Fleet Table */
+    .table-wrap { width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    th { color: var(--muted); cursor: pointer; user-select: none; font-size: 11px; text-transform: uppercase; }
+    th:hover { color: var(--accent); }
+    tr.node-row { cursor: pointer; }
+    tr.node-row:hover { background: #263449; }
+    tr.node-row.selected { background: #172554; }
+    tr.node-row.offline-row { opacity: 0.72; }
+
+    .badge { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 999px; }
+    .b-ok { background: #052e16; color: #86efac; border: 1px solid #166534; }
+    .b-warn { background: #451a03; color: #fcd34d; border: 1px solid #b45309; }
+    .b-crit { background: #450a0a; color: #fca5a5; border: 1px solid #dc2626; }
+    .b-off { background: #1e293b; color: #cbd5e1; border: 1px solid #64748b; }
+
+    /* Detail & Charts */
+    .offline-alert-box {
+      background: #3b0a0a; border: 1px solid #dc2626; color: #fecaca;
+      padding: 10px; border-radius: 8px; font-size: 12px; margin-bottom: 10px;
+    }
+    .detail-metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+    body.mobile-mode .detail-metrics { grid-template-columns: repeat(2, 1fr); }
+    .metric { background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 8px; }
+    .metric .m-lbl { font-size: 10px; color: var(--muted); text-transform: uppercase; }
+    .metric .m-val { font-size: 16px; font-weight: 700; margin-top: 2px; }
+    body.mobile-mode .metric .m-val { font-size: 14px; }
+
+    .chart-box { background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 10px; margin-bottom: 10px; }
+    .chart-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 8px; font-size: 11px; color: var(--muted); margin-bottom: 6px; }
+    svg.chart { width: 100%; height: 125px; display: block; }
+
+    /* Commands & Alerts */
+    .cmd-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .toast {
+      margin-top: 8px; padding: 7px 10px; border-radius: 6px; font-size: 11px;
+      background: #082f49; border: 1px solid #0284c7; color: #e0f2fe; display: none;
+    }
+    .alert-item {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+      padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel-2); margin-bottom: 8px;
+    }
+    body.mobile-mode .alert-item { flex-direction: column; align-items: stretch; gap: 6px; }
+    body.mobile-mode .alert-item .btn { align-self: flex-start; }
+    .alert-item.crit { border-left: 4px solid var(--crit); }
+    .alert-item.warn { border-left: 4px solid var(--warn); }
+    .alert-item.acked { opacity: 0.55; }
+
+    .mono { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 11px; }
+    .mono, .foot-note, .sub, .toast, .offline-alert-box { overflow-wrap: anywhere; word-break: break-word; }
+    .foot-note { margin-top: 12px; font-size: 11px; color: var(--muted); border-top: 1px dashed var(--border); padding-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <div class="brand">
+      <span>Nexforz Polyhouse Telemetry</span>
+      <span class="pill live">MQTT WSS: Live</span>
+      <span class="pill poll">IoT Lab GET: 15 s Poll</span>
+      <span class="pill stub">Fleet API: Placeholder</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <button id="btnDesktop" class="btn active" onclick="setViewport('desktop')">Desktop View</button>
+      <button id="btnMobile" class="btn" onclick="setViewport('mobile')">Mobile (375 px)</button>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="mobile-banner">MOBILE VIEWPORT PREVIEW — 375 px (Farm Manager Layout)</div>
+
+    <!-- Fleet KPI Summary -->
+    <div class="kpis">
+      <div class="kpi"><div class="label">Fleet Online (LWT)</div><div class="val" style="color:var(--ok)">3 / 4</div></div>
+      <div class="kpi"><div class="label">Offline Nodes</div><div class="val" style="color:var(--crit)">1</div></div>
+      <div class="kpi"><div class="label">Active RH Alerts</div><div class="val" id="activeAlertCount" style="color:var(--warn)">3</div></div>
+      <div class="kpi"><div class="label">Mushroom RH Target</div><div class="val" style="color:var(--accent)">85–92%</div></div>
+    </div>
+
+    <div class="grid">
+      <!-- Left Column: Fleet List + Alerts Panel -->
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <div class="card">
+          <h2>
+            <span>Fleet Overview <span class="pill stub">Placeholder Fleet API</span></span>
+            <span class="sub">Click row to inspect · Click header to sort</span>
+          </h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th onclick="sortBy('id')">Node ID ⇅</th>
+                  <th onclick="sortBy('status')">LWT Status ⇅</th>
+                  <th onclick="sortBy('rh')">RH (%) ⇅</th>
+                  <th onclick="sortBy('temp')">Temp ⇅</th>
+                  <th onclick="sortBy('lastSeen')">Last Seen ⇅</th>
+                </tr>
+              </thead>
+              <tbody id="fleetBody"></tbody>
+            </table>
+          </div>
+          <div class="foot-note">
+            Real bench node: <span class="mono">bench-ZEL-RSKR3</span> (FW 0.20.0, DHT11 GPIO 27). Sibling bay nodes are mock fleet entries for wireframe review.
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>
+            <span>Active Alerts Panel</span>
+            <span class="sub">Hysteresis: ±2% RH · 2 consecutive samples</span>
+          </h2>
+          <div id="alertsList"></div>
+          <div class="foot-note">
+            Acknowledge posts to <span class="mono">POST /api/iot-lab/v1/alerts/{id}/ack</span> <span class="pill stub">Not Yet Live</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Node Detail + 24h Charts + Commands -->
+      <div class="card">
+        <h2>
+          <span id="detailTitle">Node Detail: bench-ZEL-RSKR3</span>
+          <span id="detailBadge" class="badge b-ok">● ONLINE</span>
+        </h2>
+
+        <div id="offlineBanner" class="offline-alert-box" style="display:none;">
+          <strong>⚠ LWT OFFLINE:</strong> Broker received retained <span class="mono">offline</span> on
+          <span class="mono" id="offlineTopic"></span>. Telemetry is stale — check scaffolding power or Wi-Fi AP (see Day 20 Rollback Runbook).
+        </div>
+
+        <div class="detail-metrics">
+          <div class="metric"><div class="m-lbl">Temp (°C)</div><div class="m-val" id="mTemp">--</div></div>
+          <div class="metric"><div class="m-lbl">Humidity (%)</div><div class="m-val" id="mRh">--</div></div>
+          <div class="metric"><div class="m-lbl">Wi-Fi RSSI</div><div class="m-val" id="mRssi">--</div></div>
+          <div class="metric"><div class="m-lbl">Free Heap</div><div class="m-val" id="mHeap">--</div></div>
+        </div>
+
+        <!-- 24h Humidity Chart -->
+        <div class="chart-box">
+          <div class="chart-head">
+            <span><strong>24 h Relative Humidity (%)</strong> — Green band: 85–92% target</span>
+            <span class="mono">GET /telemetry/series?field=humidity_pct&amp;limit=24</span>
+          </div>
+          <svg id="rhChart" class="chart" viewBox="0 0 500 125"></svg>
+        </div>
+
+        <!-- 24h Temperature Chart -->
+        <div class="chart-box">
+          <div class="chart-head">
+            <span><strong>24 h Temperature (°C)</strong> — Target: 20–26 °C</span>
+            <span class="mono">GET /telemetry/series?field=temperature_c&amp;limit=24</span>
+          </div>
+          <svg id="tempChart" class="chart" viewBox="0 0 500 125"></svg>
+        </div>
+
+        <!-- Day 13 MQTT Commands + Day 19 Config Export -->
+        <div style="margin-top:8px;">
+          <div class="sub" style="margin-bottom:4px;">
+            Remote Controls (<span class="mono" id="cmdTopicLabel">nexforz/polyhouse/bench-zel-rskr3/command</span> · QoS 1)
+          </div>
+          <div class="cmd-row">
+            <button id="cmd30" class="btn sm" onclick="sendCmd('set_interval', 30)">Set Interval: 30 s</button>
+            <button id="cmd60" class="btn sm" onclick="sendCmd('set_interval', 60)">Set Interval: 60 s</button>
+            <button id="cmdStatus" class="btn sm" onclick="sendCmd('get_status', null)">Get Status</button>
+            <button id="cmdExport" class="btn sm" onclick="exportConfig()">Export NVS JSON</button>
+          </div>
+          <div id="cmdToast" class="toast mono"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const nodes = [
+      {
+        id: 'bench-ZEL-RSKR3', topicId: 'bench-zel-rskr3', status: 'online',
+        temp: 26.2, rh: 39.0, rssi: -40, heap: '214,992 B', fw: '0.20.0',
+        lastSeen: '2026-12-22 19:59:19 IST', interval: 30,
+        rhSeries: [41,40,39,38,38,39,40,38,38,39,39,39],
+        tempSeries: [25.4,25.6,25.8,25.8,26.0,26.2,26.2,26.2,26.2,26.2,26.2,26.2]
+      },
+      {
+        id: 'bay1-north-01', topicId: 'bay1-north-01', status: 'online',
+        temp: 23.4, rh: 88.5, rssi: -52, heap: '211,400 B', fw: '0.20.0',
+        lastSeen: '2026-12-22 19:59:10 IST', interval: 60,
+        rhSeries: [86,87,88,89,90,89,88,87,88,89,89,88.5],
+        tempSeries: [22.8,23.0,23.1,23.3,23.5,23.4,23.2,23.1,23.3,23.4,23.5,23.4]
+      },
+      {
+        id: 'bay2-south-02', topicId: 'bay2-south-02', status: 'offline',
+        temp: 24.1, rh: 84.0, rssi: -74, heap: '209,120 B', fw: '0.19.0',
+        lastSeen: '2026-12-22 18:42:05 IST (77m ago)', interval: 60,
+        rhSeries: [87,86,85,85,84,84,84,null,null,null,null,null],
+        tempSeries: [23.8,23.9,24.0,24.1,24.1,24.1,24.1,null,null,null,null,null]
+      },
+      {
+        id: 'bay3-mist-03', topicId: 'bay3-mist-03', status: 'online',
+        temp: 27.8, rh: 96.2, rssi: -58, heap: '210,880 B', fw: '0.20.0',
+        lastSeen: '2026-12-22 19:59:15 IST', interval: 60,
+        rhSeries: [89,90,91,92,93,94,95,95.5,96,96.1,96.4,96.2],
+        tempSeries: [24.5,25.0,25.4,25.9,26.3,26.8,27.1,27.3,27.5,27.7,27.8,27.8]
+      }
+    ];
+
+    const alerts = [
+      { id: 'alrt-101', node: 'bench-ZEL-RSKR3', sev: 'crit', icon: '🔻', title: 'CRITICAL LOW RH (39.0% < 80%)', detail: 'Bench node below mushroom fruiting band (85–92%). Check misting line or confirm bench-mode test.', acked: false },
+      { id: 'alrt-102', node: 'bay2-south-02', sev: 'crit', icon: '⚡', title: 'NODE OFFLINE (LWT)', detail: 'Retained LWT "offline" received on nexforz/polyhouse/bay2-south-02/status (77 min ago).', acked: false },
+      { id: 'alrt-103', node: 'bay3-mist-03', sev: 'warn', icon: '💧', title: 'CRITICAL HIGH RH (96.2% > 95%)', detail: 'Condensation & fungal blotch risk. Trigger exhaust fan / pause misting cycle.', acked: false }
+    ];
+
+    let selectedId = 'bench-ZEL-RSKR3';
+    let sortKey = 'id';
+    let sortAsc = true;
+
+    function setViewport(mode) {
+      document.body.classList.toggle('mobile-mode', mode === 'mobile');
+      document.getElementById('btnDesktop').classList.toggle('active', mode === 'desktop');
+      document.getElementById('btnMobile').classList.toggle('active', mode === 'mobile');
+    }
+
+    function rhBadge(n) {
+      if (n.status === 'offline') return `<span class="badge b-off">${n.rh}% (stale)</span>`;
+      if (n.rh < 80) return `<span class="badge b-crit">🔻 ${n.rh}%</span>`;
+      if (n.rh > 95) return `<span class="badge b-crit">💧 ${n.rh}%</span>`;
+      if (n.rh < 85 || n.rh > 92) return `<span class="badge b-warn">⚠ ${n.rh}%</span>`;
+      return `<span class="badge b-ok">✓ ${n.rh}%</span>`;
+    }
+
+    function renderFleet() {
+      const sorted = [...nodes].sort((a, b) => {
+        const va = a[sortKey], vb = b[sortKey];
+        return (va > vb ? 1 : va < vb ? -1 : 0) * (sortAsc ? 1 : -1);
+      });
+      document.getElementById('fleetBody').innerHTML = sorted.map(n => `
+        <tr class="node-row ${n.id === selectedId ? 'selected' : ''} ${n.status === 'offline' ? 'offline-row' : ''}"
+            onclick="selectNode('${n.id}')">
+          <td class="mono"><strong>${n.id}</strong></td>
+          <td>${n.status === 'online'
+              ? '<span class="badge b-ok">● ONLINE</span>'
+              : '<span class="badge b-off">○ OFFLINE (LWT)</span>'}</td>
+          <td>${rhBadge(n)}</td>
+          <td>${n.temp.toFixed(1)} °C</td>
+          <td class="sub">${n.lastSeen}</td>
+        </tr>
+      `).join('');
+    }
+
+    function sortBy(key) {
+      if (sortKey === key) sortAsc = !sortAsc; else { sortKey = key; sortAsc = true; }
+      renderFleet();
+    }
+
+    function drawChart(svgId, data, minY, maxY, bandLow, bandHigh, lineColor) {
+      const w = 500, h = 125, padL = 32, padR = 10, padT = 10, padB = 18;
+      const plotW = w - padL - padR, plotH = h - padT - padB;
+      const yOf = v => padT + plotH - ((v - minY) / (maxY - minY)) * plotH;
+      const xOf = i => padL + (i / (data.length - 1)) * plotW;
+
+      let out = '';
+      const yTop = yOf(bandHigh), yBot = yOf(bandLow);
+      out += `<rect x="${padL}" y="${yTop}" width="${plotW}" height="${yBot - yTop}" fill="rgba(34,197,94,0.16)" />`;
+
+      [minY, bandLow, bandHigh, maxY].forEach(val => {
+        const y = yOf(val);
+        out += `<line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="#334155" stroke-dasharray="3,3" />`;
+        out += `<text x="2" y="${y + 3}" fill="#94a3b8" font-size="9">${val}</text>`;
+      });
+
+      let path = '', started = false;
+      data.forEach((v, i) => {
+        if (v === null) { started = false; return; }
+        path += (started ? ' L ' : 'M ') + xOf(i).toFixed(1) + ' ' + yOf(v).toFixed(1);
+        started = true;
+      });
+      out += `<path d="${path}" fill="none" stroke="${lineColor}" stroke-width="2.5" />`;
+      data.forEach((v, i) => {
+        if (v !== null) out += `<circle cx="${xOf(i)}" cy="${yOf(v)}" r="3" fill="${lineColor}" />`;
+      });
+
+      const firstNull = data.indexOf(null);
+      if (firstNull !== -1) {
+        const gx = xOf(firstNull);
+        out += `<rect x="${gx}" y="${padT}" width="${w - padR - gx}" height="${plotH}" fill="rgba(239,68,68,0.14)" />`;
+        out += `<text x="${gx + 8}" y="${padT + 20}" fill="#fca5a5" font-size="10" font-weight="bold">LWT OFFLINE GAP</text>`;
+      }
+
+      out += `<text x="${padL}" y="${h - 4}" fill="#64748b" font-size="9">-24h</text>`;
+      out += `<text x="${w - padR - 22}" y="${h - 4}" fill="#64748b" font-size="9">Now</text>`;
+      document.getElementById(svgId).innerHTML = out;
+    }
+
+    function selectNode(id) {
+      selectedId = id;
+      const n = nodes.find(x => x.id === id);
+      document.getElementById('detailTitle').textContent = `Node Detail: ${n.id} (FW ${n.fw})`;
+      const badge = document.getElementById('detailBadge');
+      badge.className = 'badge ' + (n.status === 'online' ? 'b-ok' : 'b-off');
+      badge.textContent = n.status === 'online' ? '● ONLINE (LWT)' : '○ OFFLINE (LWT)';
+
+      const offBox = document.getElementById('offlineBanner');
+      offBox.style.display = n.status === 'offline' ? 'block' : 'none';
+      document.getElementById('offlineTopic').textContent = `nexforz/polyhouse/${n.topicId}/status`;
+
+      document.getElementById('mTemp').textContent = `${n.temp.toFixed(1)} °C`;
+      document.getElementById('mRh').textContent   = `${n.rh.toFixed(1)} %`;
+      document.getElementById('mRssi').textContent = `${n.rssi} dBm`;
+      document.getElementById('mHeap').textContent = n.heap;
+      document.getElementById('cmdTopicLabel').textContent = `nexforz/polyhouse/${n.topicId}/command`;
+
+      ['cmd30','cmd60','cmdStatus'].forEach(btnId => {
+        document.getElementById(btnId).disabled = (n.status === 'offline');
+      });
+      document.getElementById('cmdToast').style.display = 'none';
+
+      drawChart('rhChart', n.rhSeries, 30, 100, 85, 92, n.status === 'offline' ? '#94a3b8' : '#38bdf8');
+      drawChart('tempChart', n.tempSeries, 18, 32, 20, 26, n.status === 'offline' ? '#94a3b8' : '#f59e0b');
+      renderFleet();
+    }
+
+    function renderAlerts() {
+      const unacked = alerts.filter(a => !a.acked).length;
+      document.getElementById('activeAlertCount').textContent = unacked;
+      document.getElementById('alertsList').innerHTML = alerts.map(a => `
+        <div class="alert-item ${a.sev} ${a.acked ? 'acked' : ''}">
+          <div>
+            <div style="font-size:12px;font-weight:700;">${a.icon} ${a.title}</div>
+            <div class="mono" style="color:var(--accent);margin:2px 0;">${a.node}</div>
+            <div class="sub">${a.detail}</div>
+          </div>
+          <button class="btn sm ${a.acked ? 'ack' : ''}" onclick="ackAlert('${a.id}')">
+            ${a.acked ? '✓ Acked' : 'Acknowledge'}
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function ackAlert(id) {
+      const a = alerts.find(x => x.id === id);
+      if (a) a.acked = !a.acked;
+      renderAlerts();
+    }
+
+    function sendCmd(cmd, val) {
+      const n = nodes.find(x => x.id === selectedId);
+      const payload = val !== null
+        ? `{"command_id":"ui-${Date.now().toString().slice(-4)}","cmd":"${cmd}","value":${val}}`
+        : `{"command_id":"ui-${Date.now().toString().slice(-4)}","cmd":"${cmd}"}`;
+      const toast = document.getElementById('cmdToast');
+      toast.style.display = 'block';
+      toast.textContent = `[PUB QoS 1] nexforz/polyhouse/${n.topicId}/command -> ${payload}  |  [MOCK ACK] status=ok`;
+    }
+
+    function exportConfig() {
+      const n = nodes.find(x => x.id === selectedId);
+      const toast = document.getElementById('cmdToast');
+      toast.style.display = 'block';
+      toast.textContent = `[NVS export_json] {"config_version":2,"node_id":"${n.id}","sample_interval_s":${n.interval},"mqtt_tls":false}`;
+    }
+
+    renderAlerts();
+    selectNode('bench-ZEL-RSKR3');
+  </script>
+</body>
+</html>
