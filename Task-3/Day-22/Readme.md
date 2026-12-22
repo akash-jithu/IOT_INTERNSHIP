@@ -69,6 +69,6 @@ Flip `#define NEXFORZ_PLATFORM 1` in `day22_capstone_node.ino` once `careers.nex
 - [x] Deep sleep cycle measured; active window `< 10 s` verified (`4,796 ms` on `Boot #2`)
 - [x] README includes layered architecture diagram & `NEXFORZ_PLATFORM` guide
 - [x] 10 min compressed deployment log captured (`logs/deployment_10m.log`, `docs/deployment_log_report.md`)
-- [ ] Remote `set_interval` command screenshot saved (`images/capstone_serial_awake.png`)
-- [ ] Deep sleep Serial capture, IoT Lab dashboard, and physical demo setup photos saved in `images/`
-- [ ] 10 min capstone presentation delivered (`docs/demo_script_10min.md`)
+- [x] Remote `set_interval` command screenshot saved (`images/capstone_serial_awake.png`)
+- [x] Deep sleep Serial capture, IoT Lab dashboard, and physical demo setup photos saved in `images/`
+- [x] 10 min capstone presentation delivered (`docs/demo_script_10min.md`)
