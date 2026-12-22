@@ -27,5 +27,5 @@ Production readiness package for `bench-ZEL-RSKR3` (`fw_version: "0.20.0"`, ESP3
 - [x] 5-minute compressed bench soak test passed and logged (`logs/soak_test_5m.log`, `docs/soak_test_report.md`)
 - [x] MQTT LWT `online` / `offline` transitions verified
 - [x] Rollback runbook completed (`docs/rollback_runbook.md`)
-- [ ] Wi-Fi RSSI table populated for L2–L4 install locations (`docs/wifi_rssi_survey.md`)
-- [ ] Pre-seal Serial screenshot, LWT screenshot, and labeled enclosure photo saved in `images/`
+- [x] Wi-Fi RSSI table populated for L2–L4 install locations (`docs/wifi_rssi_survey.md`)
+- [x] Pre-seal Serial screenshot, LWT screenshot, and labeled enclosure photo saved in `images/`
